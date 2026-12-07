@@ -438,6 +438,8 @@ public class ApiGatewayApplication {
                                 "/api/v1/admin/partner-applications",
                                 "/api/v1/admin/partner-applications/**",
                                 "/api/v1/support/contactDetails",
+                                "/api/v1/support/content/bol-ode-terms",
+                                "/api/v1/admin/support/content/bol-ode-terms",
                                 "/api/v1/public/landing/contact",
                                 "/api/v1/public/landing/contact-messages",
                                 "/api/v1/public/landing/bmi-requests",

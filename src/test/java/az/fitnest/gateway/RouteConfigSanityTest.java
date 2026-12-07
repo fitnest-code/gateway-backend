@@ -84,6 +84,11 @@ class RouteConfigSanityTest {
     private static final List<String> GYM_ACCESS_HOURS_PATHS = List.of(
             "\"/api/v1/me/gyms/{gymId}/access-hours\"");
 
+    /** Böl ödə terms screen text (public read, admin edit) served by support-backend. */
+    private static final List<String> SUPPORT_CONTENT_PATHS = List.of(
+            "\"/api/v1/support/content/bol-ode-terms\"",
+            "\"/api/v1/admin/support/content/bol-ode-terms\"");
+
     private static String source;
 
     @BeforeAll
@@ -191,6 +196,15 @@ class RouteConfigSanityTest {
                 .toList();
 
         assertThat(offenders).isEmpty();
+    }
+
+    @Test
+    void supportBackendRoute_declaresContentPathsExactlyOnce() {
+        for (String path : SUPPORT_CONTENT_PATHS) {
+            assertThat(occurrences(source, path))
+                    .as("support route path %s must appear exactly once", path)
+                    .isEqualTo(1);
+        }
     }
 
     @Test
