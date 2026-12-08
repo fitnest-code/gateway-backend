@@ -95,6 +95,7 @@ public class ApiGatewayApplication {
                                 "/api/v1/public/landing/gyms/{gymId}",
                                 "/api/v2/public/landing/gyms",
                                 "/api/v2/public/landing/gyms/filters",
+                                "/api/v2/public/landing/gyms/logos",
                                 "/api/v2/public/landing/gyms/{gymId}",
                                 "/api/v1/public/landing/stores",
                                 "/api/v1/public/landing/stores/{storeId}",
