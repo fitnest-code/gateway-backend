@@ -374,6 +374,7 @@ public class ApiGatewayApplication {
                                 "/api/v2/payment/kapital/installment",
                                 // Kapital Böl ödə (not Taksit / not ABB BNPL)
                                 "/api/v2/payment/kapital/bol-ode/**",
+                                "/api/bnpl/bol-ode/**",
                                 "/api/v2/payment/abb/bnpl/init",
                                 "/api/v2/payment/abb/bnpl/terms",
                                 "/api/v2/payment/abb/bnpl/terms/detail",
