@@ -1,0 +1,35 @@
+name: Gradle lockfile
+on:
+  pull_request:
+    paths:
+      - '**/build.gradle'
+      - '**/build.gradle.kts'
+      - '**/settings.gradle*'
+      - '**/gradle.properties'
+      - '.github/workflows/gradle-lockfile.yml'
+permissions:
+  contents: write
+jobs:
+  lockfile:
+    # Forks cannot push back, and must not run with a write token.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Write lockfiles
+        run: |
+          bash ./gradlew dependencies --write-locks
+      - name: Commit lockfiles
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ':(glob)**/gradle.lockfile'
+          git diff --cached --quiet || { git commit -m 'Update gradle.lockfile'; git push origin "HEAD:$BRANCH"; }
