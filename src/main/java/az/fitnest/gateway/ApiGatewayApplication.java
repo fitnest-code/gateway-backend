@@ -377,6 +377,7 @@ public class ApiGatewayApplication {
                                 "/api/v2/payment/abb/bnpl/init",
                                 "/api/v2/payment/abb/bnpl/terms",
                                 "/api/v2/payment/abb/bnpl/terms/detail",
+                                "/api/v2/payment/abb/bnpl/open",
                                 "/api/v2/payment/abb/bnpl/status/{id}",
                                 "/api/v2/payment/abb/bnpl/callback",
                                 "/api/v2/payment/abb/bnpl/{id}/reverse",
