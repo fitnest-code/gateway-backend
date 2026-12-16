@@ -459,10 +459,6 @@ public class ApiGatewayApplication {
 
                         .route("order-backend", r -> r.path(
                                 "/api/v1/admin/reports/subscriptions",
-                                // Dashboard V2 — subscription summary / lists / export / home-gym counts
-                                "/api/v1/admin/dashboard/subscriptions",
-                                "/api/v1/admin/dashboard/subscriptions/**",
-                                "/api/v1/admin/dashboard/home-gym-counts",
                                 "/api/v1/subscription-packages/**",
                                 "/api/v3/subscription-packages",
                                 "/api/v3/subscription-packages/**",
@@ -544,8 +540,14 @@ public class ApiGatewayApplication {
                                 "/api/v1/admin/goals",
                                 "/api/v1/admin/dashboard/kpi-summary",
                                 "/api/v1/admin/dashboard/customer-growth",
-                                // Dashboard V2 BFF (summary / customers / saved views)
+                                // Dashboard V2 BFF (summary / lists behind the cards / saved views)
                                 "/api/v1/admin/dashboard/summary",
+                                "/api/v1/admin/dashboard/new-registrations",
+                                "/api/v1/admin/dashboard/subscriptions",
+                                "/api/v1/admin/dashboard/payments",
+                                "/api/v1/admin/dashboard/payments/export",
+                                "/api/v1/admin/dashboard/refunds",
+                                "/api/v1/admin/dashboard/refunds/export",
                                 "/api/v1/admin/dashboard/customers",
                                 "/api/v1/admin/dashboard/views",
                                 "/api/v1/admin/dashboard/views/{viewId}",
