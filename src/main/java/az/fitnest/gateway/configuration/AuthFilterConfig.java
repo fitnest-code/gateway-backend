@@ -5,6 +5,7 @@ import az.fitnest.gateway.service.JwtProcessor;
 import az.fitnest.gateway.service.RateLimiter;
 import az.fitnest.gateway.security.CsrfValidator;
 import az.fitnest.gateway.security.LandingKeyValidator;
+import az.fitnest.gateway.security.LandingPath;
 import az.fitnest.gateway.security.PathValidator;
 import az.fitnest.gateway.security.SecurityHeaders;
 import az.fitnest.gateway.util.RequestUtils;
@@ -54,6 +55,11 @@ public class AuthFilterConfig {
                 return chain.filter(addAnonymousHeaders(sanitizedExchange, clientIP));
             }
 
+            // Without login on purpose: an answer made for one user must never be cached for all visitors.
+            if (LandingPath.matches(path)) {
+                return landing(sanitizedExchange, chain, path, method, clientIP);
+            }
+
             String token = RequestUtils.extractToken(sanitizedExchange);
             Mono<JwtProcessor.TokenValidationResult> validationMono = (token != null && !token.isEmpty())
                     ? jwtProcessor.validateToken(token)
@@ -87,6 +93,24 @@ public class AuthFilterConfig {
                         });
             });
         };
+    }
+
+    private Mono<Void> landing(ServerWebExchange exchange, GatewayFilterChain chain, String path, String method,
+                               String clientIP) {
+        if (!landingKeyValidator.isAllowed(exchange)) {
+            return ResponseUtils.respondWithForbidden(exchange);
+        }
+        ServerWebExchange anonymous = addAnonymousHeaders(landingKeyValidator.stripKey(exchange.mutate()
+                .request(exchange.getRequest().mutate().headers(headers -> {
+                    headers.remove("Authorization");
+                    headers.remove("Cookie");
+                }).build()).build()), clientIP);
+        if (LandingPath.isOpenRead(path, method)) {
+            return chain.filter(anonymous);
+        }
+        return rateLimiter.checkRateLimit(clientIP, path, method).flatMap(result -> result == -1
+                ? ResponseUtils.respondWithTooManyRequests(exchange)
+                : chain.filter(anonymous));
     }
 
     private ServerWebExchange sanitizeHeaders(ServerWebExchange exchange) {

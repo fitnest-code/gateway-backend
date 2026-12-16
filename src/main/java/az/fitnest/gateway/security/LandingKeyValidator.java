@@ -22,6 +22,9 @@ public class LandingKeyValidator {
     }
 
     public static boolean isProtectedLandingPath(String path, String method) {
+        if (LandingPath.matches(path)) {
+            return !LandingPath.isOpenRead(path, method);
+        }
         if (path == null
                 || !(path.startsWith("/api/v1/public/landing/") || path.startsWith("/api/v2/public/landing/"))) {
             return false;

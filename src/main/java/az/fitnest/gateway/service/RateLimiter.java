@@ -1,6 +1,7 @@
 package az.fitnest.gateway.service;
 
 import az.fitnest.gateway.configuration.RateLimitConfig;
+import az.fitnest.gateway.util.RequestUtils;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,7 @@ public class RateLimiter {
                     "end",
             Long.class
     );
+    private static final int VISITORS_PER_SHARED_ADDRESS = 20;
     private static final Duration RATE_WINDOW = Duration.ofMinutes(1);
     private static final Duration DAILY_WINDOW = Duration.ofDays(1);
     private static final java.util.regex.Pattern ID_PATTERN = java.util.regex.Pattern.compile("/\\d+");
@@ -46,6 +48,10 @@ public class RateLimiter {
         String rateLimitKey = rateLimitConfig.getRateLimitKey(path, method);
         int limit = rateLimitConfig.getLimit(rateLimitKey);
         long window = RATE_WINDOW.toMillis();
+        // shortcut: every visitor arrives from a few internal addresses, so their forms share a bigger limit; drop this
+        // when the ingress passes the visitor's address that Cloudflare sends (CF-Connecting-IP).
+        int people = rateLimitKey.startsWith("landing.") && !isRead && !RequestUtils.isBlockableAddress(identifier)
+                ? VISITORS_PER_SHARED_ADDRESS : 1;
 
         if (isRead) {
             String category = rateLimitConfig.getReadCategory(path);
@@ -55,7 +61,7 @@ public class RateLimiter {
             key = "ratelimit:write:" + identifier + ":" + normalizedPath;
         }
 
-        Mono<Long> minute = execute(key, limit, window);
+        Mono<Long> minute = execute(key, limit * people, window);
         int dailyLimit = rateLimitConfig.getDailyLimit(rateLimitKey);
         if (dailyLimit <= 0) {
             return minute;
@@ -66,7 +72,7 @@ public class RateLimiter {
             if (result == -1) {
                 return Mono.just(-1L);
             }
-            return execute(dailyKey, dailyLimit, DAILY_WINDOW.toMillis());
+            return execute(dailyKey, dailyLimit * people, DAILY_WINDOW.toMillis());
         });
     }
 

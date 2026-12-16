@@ -2,6 +2,8 @@ package az.fitnest.gateway;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.server.PathContainer;
+import org.springframework.web.util.pattern.PathPatternParser;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -88,6 +90,13 @@ class RouteConfigSanityTest {
     private static final List<String> SUPPORT_CONTENT_PATHS = List.of(
             "\"/api/v1/support/content/bol-ode-terms\"",
             "\"/api/v1/admin/support/content/bol-ode-terms\"");
+
+    /** Public website addresses, each served by exactly one service. */
+    private static final List<String> LANDING_PATHS = List.of(
+            "stats", "gyms", "gyms/filters", "gyms/logos", "gyms/{gymId:[0-9]{1,18}}", "stores",
+            "media/{fileId:[0-9]{1,19}}", "goals", "goals/images/{fileId:[0-9]{1,19}}", "packages",
+            "legal/{document:privacy-policy|terms-of-use}",
+            "contact", "faqs", "contact-messages", "bmi-requests", "partner-applications");
 
     private static String source;
 
@@ -204,6 +213,27 @@ class RouteConfigSanityTest {
             assertThat(occurrences(source, path))
                     .as("support route path %s must appear exactly once", path)
                     .isEqualTo(1);
+        }
+    }
+
+    @Test
+    void everyLandingPathIsRoutedExactlyOnce() {
+        for (String path : LANDING_PATHS) {
+            assertThat(occurrences(source, "\"/landing/v1/" + path + "\""))
+                    .as("landing path %s must appear exactly once", path)
+                    .isEqualTo(1);
+        }
+    }
+
+    @Test
+    void wrongLandingAddressesStopAtTheGateway() {
+        PathPatternParser parser = new PathPatternParser();
+        var patterns = LANDING_PATHS.stream().map(path -> parser.parse("/landing/v1/" + path)).toList();
+        for (String path : List.of("gyms/98", "media/1185887115", "goals/images/5", "legal/terms-of-use", "gyms/filters")) {
+            assertThat(patterns).as(path).anyMatch(p -> p.matches(PathContainer.parsePath("/landing/v1/" + path)));
+        }
+        for (String path : List.of("gyms/abc", "gyms/-1", "media/..%2f1", "legal/passwords", "admin", "gyms/98/edit")) {
+            assertThat(patterns).as(path).noneMatch(p -> p.matches(PathContainer.parsePath("/landing/v1/" + path)));
         }
     }
 

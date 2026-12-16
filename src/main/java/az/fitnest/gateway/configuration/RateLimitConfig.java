@@ -1,5 +1,6 @@
 package az.fitnest.gateway.configuration;
 
+import az.fitnest.gateway.security.LandingPath;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
@@ -96,6 +97,10 @@ public class RateLimitConfig {
              return "auth.request-otp.post";
         }
 
+        if (LandingPath.matches(path)) {
+            String form = "landing." + LandingPath.formName(path) + ".post";
+            return limits.containsKey(form) ? form : "landing.write";
+        }
         if (path.startsWith("/api/v1/public/landing/contact-messages") && isWrite) {
             return "landing.contact-messages.post";
         }
