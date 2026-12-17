@@ -97,7 +97,7 @@ class RouteConfigSanityTest {
             "stores", "stores/filters", "stores/places", "stores/{storeId:[0-9]{1,18}}",
             "media/{fileId:[0-9]{1,19}}", "goals", "goals/images/{fileId:[0-9]{1,19}}", "packages",
             "legal/{document:privacy-policy|terms-of-use}",
-            "contact", "faqs", "contact-messages", "bmi-requests", "partner-applications");
+            "contact", "faqs", "faqs/images/{fileId:[0-9]{1,19}}", "contact-messages", "bmi-requests", "partner-applications");
 
     private static String source;
 
