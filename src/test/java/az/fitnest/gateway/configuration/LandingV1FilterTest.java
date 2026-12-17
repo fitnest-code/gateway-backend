@@ -66,6 +66,15 @@ class LandingV1FilterTest {
     }
 
     @Test
+    void aStrangerWithoutTheKeyDoesNotUseUpTheLimit() {
+        for (String path : new String[] {"/landing/v1/contact-messages", "/api/v1/public/landing/contact-messages",
+                "/api/v1/public/landing/bmi-requests", "/api/v1/public/landing/partner-applications"}) {
+            assertThat(send(MockServerHttpRequest.post(path).build())).isEqualTo(HttpStatus.FORBIDDEN);
+        }
+        verifyNoInteractions(rateLimiter, jwtProcessor);
+    }
+
+    @Test
     void aFormIsLimitedAndTheKeyStaysInTheGateway() {
         when(rateLimiter.checkRateLimit(any(), any(), any())).thenReturn(Mono.just(1L), Mono.just(-1L));
         assertThat(send(form())).isNull();

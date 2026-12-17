@@ -60,6 +60,11 @@ public class AuthFilterConfig {
                 return landing(sanitizedExchange, chain, path, method);
             }
 
+            // Before the limits: a stranger without the key must not use up the total that all visitors share.
+            if (!landingKeyValidator.isAllowed(sanitizedExchange)) {
+                return ResponseUtils.respondWithForbidden(sanitizedExchange);
+            }
+
             String token = RequestUtils.extractToken(sanitizedExchange);
             Mono<JwtProcessor.TokenValidationResult> validationMono = (token != null && !token.isEmpty())
                     ? jwtProcessor.validateToken(token)
@@ -72,7 +77,6 @@ public class AuthFilterConfig {
                 }
 
                 // Trusted landing host (valid X-FitNest-Landing-Key) skips GET rate limits.
-                // Random curls without the key stay rate-limited, then 403 when the key is enforced.
                 boolean trustedLandingHost = landingKeyValidator.hasValidLandingKey(sanitizedExchange);
                 boolean skipRateLimit = trustedLandingHost && "GET".equals(method);
                 Mono<Long> rateLimitMono = skipRateLimit
@@ -82,10 +86,6 @@ public class AuthFilterConfig {
                 return rateLimitMono.flatMap(result -> {
                             if (result == -1) {
                                 return ResponseUtils.respondWithTooManyRequests(sanitizedExchange);
-                            }
-
-                            if (!landingKeyValidator.isAllowed(sanitizedExchange)) {
-                                return ResponseUtils.respondWithForbidden(sanitizedExchange);
                             }
 
                             ServerWebExchange forwarded = landingKeyValidator.stripKey(sanitizedExchange);
