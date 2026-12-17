@@ -57,7 +57,7 @@ public class AuthFilterConfig {
 
             // Without login on purpose: an answer made for one user must never be cached for all visitors.
             if (LandingPath.matches(path)) {
-                return landing(sanitizedExchange, chain, path, method, clientIP);
+                return landing(sanitizedExchange, chain, path, method);
             }
 
             String token = RequestUtils.extractToken(sanitizedExchange);
@@ -95,20 +95,23 @@ public class AuthFilterConfig {
         };
     }
 
-    private Mono<Void> landing(ServerWebExchange exchange, GatewayFilterChain chain, String path, String method,
-                               String clientIP) {
+    private Mono<Void> landing(ServerWebExchange exchange, GatewayFilterChain chain, String path, String method) {
         if (!landingKeyValidator.isAllowed(exchange)) {
             return ResponseUtils.respondWithForbidden(exchange);
         }
+        String visitor = landingKeyValidator.hasValidLandingKey(exchange)
+                ? RequestUtils.extractLandingVisitor(exchange.getRequest())
+                : RequestUtils.extractClientIP(exchange.getRequest());
         ServerWebExchange anonymous = addAnonymousHeaders(landingKeyValidator.stripKey(exchange.mutate()
                 .request(exchange.getRequest().mutate().headers(headers -> {
                     headers.remove("Authorization");
                     headers.remove("Cookie");
-                }).build()).build()), clientIP);
+                    headers.remove(RequestUtils.LANDING_VISITOR_HEADER);
+                }).build()).build()), visitor);
         if (LandingPath.isOpenRead(path, method)) {
             return chain.filter(anonymous);
         }
-        return rateLimiter.checkRateLimit(clientIP, path, method).flatMap(result -> result == -1
+        return rateLimiter.checkRateLimit(visitor, path, method).flatMap(result -> result == -1
                 ? ResponseUtils.respondWithTooManyRequests(exchange)
                 : chain.filter(anonymous));
     }

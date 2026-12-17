@@ -5,8 +5,12 @@ import org.springframework.web.server.ServerWebExchange;
 
 import java.net.Inet6Address;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.Arrays;
 
 public class RequestUtils {
+
+    public static final String LANDING_VISITOR_HEADER = "X-FitNest-Visitor-IP";
 
     private RequestUtils() {
     }
@@ -26,6 +30,30 @@ public class RequestUtils {
             return request.getRemoteAddress().getAddress().getHostAddress();
         }
         return "unknown";
+    }
+
+    /**
+     * The visitor of the website, as the website saw it. Only for requests that carry the website's key.
+     *
+     * <p>X-Forwarded-For cannot be used for this: Spring removes it before our filters run. One IPv6 customer
+     * owns a whole /64 network, so all its addresses count as one visitor.</p>
+     */
+    public static String extractLandingVisitor(ServerHttpRequest request) {
+        String value = request.getHeaders().getFirst(LANDING_VISITOR_HEADER);
+        if (!isBlockableAddress(value)) {
+            return "unknown";
+        }
+        InetAddress address = InetAddress.ofLiteral(value);
+        if (!(address instanceof Inet6Address)) {
+            return address.getHostAddress();
+        }
+        byte[] network = address.getAddress();
+        Arrays.fill(network, 8, 16, (byte) 0);
+        try {
+            return InetAddress.getByAddress(network).getHostAddress();
+        } catch (UnknownHostException e) {
+            throw new IllegalStateException("An IPv6 address always has 16 bytes", e);
+        }
     }
 
     public static String forwardedForHeader(ServerHttpRequest request) {

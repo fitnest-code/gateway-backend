@@ -11,6 +11,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.test.util.ReflectionTestUtils;
+import az.fitnest.gateway.util.RequestUtils;
+import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.adapter.ForwardedHeaderTransformer;
 import reactor.core.publisher.Mono;
 
 import java.util.concurrent.atomic.AtomicReference;
@@ -19,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class LandingV1FilterTest {
@@ -71,6 +76,29 @@ class LandingV1FilterTest {
         assertThat(forwarded.get()).isNull();
     }
 
+    /** Through the same Spring step as on the server, which removes X-Forwarded-For and believes "Forwarded". */
+    @Test
+    void theLimitIsForTheVisitorTheWebsiteNamed() {
+        when(rateLimiter.checkRateLimit(any(), any(), any())).thenReturn(Mono.just(1L));
+        send(new ForwardedHeaderTransformer().apply(MockServerHttpRequest.post("/landing/v1/contact-messages")
+                .header(LandingKeyValidator.HEADER_NAME, "secret")
+                .header(RequestUtils.LANDING_VISITOR_HEADER, "203.0.113.7")
+                .header("X-Forwarded-For", "198.51.100.1").header("X-Real-IP", "198.51.100.2")
+                .header("Forwarded", "for=198.51.100.3").header("X-Client-IP", "198.51.100.4").build()));
+
+        verify(rateLimiter).checkRateLimit("203.0.113.7", "/landing/v1/contact-messages", "POST");
+        assertThat(forwarded.get().get("X-Client-IP")).containsExactly("203.0.113.7");
+        assertThat(forwarded.get().getFirst(RequestUtils.LANDING_VISITOR_HEADER)).isNull();
+    }
+
+    @Test
+    void aVisitorNamedWithoutTheWebsiteKeyIsNotBelieved() {
+        send(MockServerHttpRequest.get("/landing/v1/gyms").header("X-Real-IP", "10.30.0.5")
+                .header(RequestUtils.LANDING_VISITOR_HEADER, "203.0.113.7").build());
+
+        assertThat(forwarded.get().getFirst("X-Client-IP")).isEqualTo("10.30.0.5");
+    }
+
     @Test
     void everyFormKeepsItsOwnLimit() {
         RateLimitConfig limits = new RateLimitConfig();
@@ -84,8 +112,9 @@ class LandingV1FilterTest {
                 .header(LandingKeyValidator.HEADER_NAME, "secret").build();
     }
 
-    private HttpStatus send(MockServerHttpRequest request) {
-        MockServerWebExchange exchange = MockServerWebExchange.from(request);
+    private HttpStatus send(ServerHttpRequest request) {
+        ServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
+                .method(request.getMethod(), request.getURI()).headers(request.getHeaders()).build());
         config.authFilter().filter(exchange, passed -> {
             forwarded.set(passed.getRequest().getHeaders());
             return Mono.empty();
