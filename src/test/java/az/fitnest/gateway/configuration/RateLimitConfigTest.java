@@ -32,4 +32,14 @@ class RateLimitConfigTest {
         assertThat(config.getRateLimitKey("/api/v2/auth/social/google/login/add-number/otp/request", "POST"))
                 .isEqualTo("auth.request-otp.post");
     }
+
+    @Test
+    void pathVariantsCannotEscapeTheLoginBucket() {
+        for (String path : new String[]{"/api/v1/auth/login/", "/api/v1/auth/login;x=1", "/api/v1/auth/%6Cogin",
+                "/api//v1/auth/login", "/api/v3/auth/login;jsessionid=a/verify"}) {
+            assertThat(config.getRateLimitKey(path, "POST")).as(path).isEqualTo("auth.login.post");
+        }
+        assertThat(RateLimitConfig.canonicalPath("/api/v1/auth/%6Cogin/")).isEqualTo("/api/v1/auth/login");
+        assertThat(config.getRateLimitKey("/api/v1/auth/otp/verify/", "POST")).isEqualTo("auth.verify-otp.post");
+    }
 }

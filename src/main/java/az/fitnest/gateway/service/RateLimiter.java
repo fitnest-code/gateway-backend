@@ -43,7 +43,8 @@ public class RateLimiter {
         this.rateLimitConfig = rateLimitConfig;
     }
 
-    public Mono<Long> checkRateLimit(String identifier, String path, String method) {
+    public Mono<Long> checkRateLimit(String identifier, String rawPath, String method) {
+        String path = RateLimitConfig.canonicalPath(rawPath);
         boolean isRead = "GET".equals(method);
         String key;
         String rateLimitKey = rateLimitConfig.getRateLimitKey(path, method);

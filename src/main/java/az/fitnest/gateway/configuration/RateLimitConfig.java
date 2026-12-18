@@ -54,6 +54,22 @@ public class RateLimitConfig {
         return 0;
     }
 
+    /**
+     * Same view of the path the router uses: percent-decoded segments, matrix params (";x=1"),
+     * empty segments and the trailing slash dropped. Keeps "/auth/login/", "/auth/login;x=1" and
+     * "/auth/%6Cogin" from escaping the strict auth buckets.
+     */
+    public static String canonicalPath(String path) {
+        StringBuilder sb = new StringBuilder();
+        for (var element : org.springframework.http.server.PathContainer.parsePath(path).elements()) {
+            if (element instanceof org.springframework.http.server.PathContainer.PathSegment segment
+                    && !segment.valueToMatch().isEmpty()) {
+                sb.append('/').append(segment.valueToMatch());
+            }
+        }
+        return sb.length() == 0 ? "/" : sb.toString();
+    }
+
     public int getLimit(String key) {
         return limits.getOrDefault(key, 300);
     }
@@ -76,7 +92,8 @@ public class RateLimitConfig {
         }
     }
 
-    public String getRateLimitKey(String path, String method) {
+    public String getRateLimitKey(String rawPath, String method) {
+        String path = canonicalPath(rawPath);
         boolean isRead = "GET".equals(method);
         boolean isWrite = Arrays.asList("POST", "PUT", "DELETE", "PATCH").contains(method);
 
