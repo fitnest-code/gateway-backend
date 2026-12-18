@@ -1,5 +1,6 @@
 package az.fitnest.gateway.configuration;
 
+import az.fitnest.gateway.security.LandingPath;
 import az.fitnest.gateway.security.LandingKeyValidator;
 import az.fitnest.gateway.service.BlockManager;
 import az.fitnest.gateway.service.JwtProcessor;
@@ -114,6 +115,16 @@ class LandingV1FilterTest {
         assertThat(limits.getRateLimitKey("/landing/v1/bmi-requests", "POST")).isEqualTo("landing.bmi-requests.post");
         assertThat(limits.getDailyLimit("landing.bmi-requests.post")).isEqualTo(15);
         assertThat(limits.getRateLimitKey("/landing/v1/anything", "POST")).isEqualTo("landing.write");
+    }
+
+    @Test
+    void landingMediaIsRateLimitedUnderItsOwnLimit() {
+        RateLimitConfig limits = new RateLimitConfig();
+        assertThat(LandingPath.isOpenRead("/landing/v1/media/123", "GET")).isFalse();
+        assertThat(LandingPath.isOpenRead("/landing/v1/gyms", "GET")).isTrue();
+        assertThat(limits.getRateLimitKey("/landing/v1/media/123", "GET")).isEqualTo("landing.media.get");
+        assertThat(limits.getLimit("landing.media.get")).isEqualTo(90);
+        assertThat(limits.getReadCategory("/landing/v1/media/123")).isEqualTo("LANDING_MEDIA_GET");
     }
 
     private static MockServerHttpRequest form() {

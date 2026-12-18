@@ -17,7 +17,12 @@ public final class LandingPath {
      * behind the load balancer many visitors arrive from one address.
      */
     public static boolean isOpenRead(String path, String method) {
-        return matches(path) && ("GET".equals(method) || "HEAD".equals(method));
+        // Media opens a storage stream per request, so it stays under the landing.media.get limit.
+        return matches(path) && !isMedia(path) && ("GET".equals(method) || "HEAD".equals(method));
+    }
+
+    public static boolean isMedia(String path) {
+        return path != null && path.startsWith("/landing/v1/media/");
     }
 
     /** {@code contact-messages} for {@code /landing/v1/contact-messages}. */
