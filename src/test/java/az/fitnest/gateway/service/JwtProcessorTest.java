@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 /**
  * Pins the rejection reasons reported for a token.
  *
- * <p>Previously every failure (missing, malformed, expired, blacklisted, revoked session)
+ * <p>Previously every failure (missing, malformed, expired, revoked session)
  * collapsed into a single boolean, so a gateway-wide "401 storm" could not be attributed
  * from logs. The reasons are what make that incident diagnosable.
  */
@@ -73,13 +73,12 @@ class JwtProcessorTest {
     void validTokenIsAcceptedAndCarriesItsClaims() {
         String token = Jwts.builder()
                 .subject("42")
-                .claim("jti", "abc123")
                 .claim("email", "user@fitnest.az")
                 .claim("lang", "az")
                 .signWith(key)
                 .compact();
 
-        JwtProcessor.TokenValidationResult result = processor.validateTokenForGateway(token).block();
+        JwtProcessor.TokenValidationResult result = processor.validateToken(token).block();
 
         assertThat(result).isNotNull();
         assertThat(result.valid).isTrue();
@@ -92,13 +91,13 @@ class JwtProcessorTest {
     @Test
     void rejectedFactoryNeverLeaksClaims() {
         JwtProcessor.TokenValidationResult result =
-                JwtProcessor.TokenValidationResult.rejected(JwtProcessor.RejectionReason.BLACKLISTED);
+                JwtProcessor.TokenValidationResult.rejected(JwtProcessor.RejectionReason.SESSION_NOT_FOUND);
 
         assertThat(result.valid).isFalse();
         assertThat(result.userId).isNull();
         assertThat(result.email).isNull();
         assertThat(result.jti).isNull();
-        assertThat(result.rejectionReason).isEqualTo(JwtProcessor.RejectionReason.BLACKLISTED);
+        assertThat(result.rejectionReason).isEqualTo(JwtProcessor.RejectionReason.SESSION_NOT_FOUND);
     }
 
     @Test
@@ -109,7 +108,6 @@ class JwtProcessorTest {
         ReactiveRedisTemplate<String, String> redis = mock(ReactiveRedisTemplate.class);
         ReactiveZSetOperations<String, String> zset = mock(ReactiveZSetOperations.class);
         when(redis.opsForZSet()).thenReturn(zset);
-        when(redis.hasKey(org.mockito.ArgumentMatchers.anyString())).thenReturn(Mono.just(false));
 
         String jti = "web-jti-1";
         long future = Instant.now().getEpochSecond() + 3600;
@@ -138,7 +136,7 @@ class JwtProcessorTest {
     }
 
     private JwtProcessor.RejectionReason reasonOf(String token) {
-        JwtProcessor.TokenValidationResult result = processor.validateTokenForGateway(token).block();
+        JwtProcessor.TokenValidationResult result = processor.validateToken(token).block();
         assertThat(result).isNotNull();
         assertThat(result.valid).isFalse();
         return result.rejectionReason;

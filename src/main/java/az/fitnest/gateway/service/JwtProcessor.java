@@ -15,7 +15,6 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 
 @Component
 public class JwtProcessor {
@@ -24,7 +23,7 @@ public class JwtProcessor {
 
     private final ReactiveRedisTemplate<String, String> redisTemplate;
     private final String sessionPrefix;
-    @Value("${JWT_SECRET:your-jwt-secret-change-in-production}")
+    @Value("${JWT_SECRET}")
     private String secretKey;
     private io.jsonwebtoken.JwtParser jwtParser;
 
@@ -44,19 +43,7 @@ public class JwtProcessor {
                 .build();
     }
 
-    public String generateJti() {
-        return UUID.randomUUID().toString().replace("-", "");
-    }
-
-    public Mono<TokenValidationResult> validateTokenForGateway(String token) {
-        return validateTokenInternal(token, false, false);
-    }
-
     public Mono<TokenValidationResult> validateToken(String token) {
-        return validateTokenInternal(token, true, true);
-    }
-
-    private Mono<TokenValidationResult> validateTokenInternal(String token, boolean checkBlacklist, boolean checkSession) {
         if (token == null || token.isEmpty()) {
             return Mono.just(TokenValidationResult.rejected(RejectionReason.MISSING_TOKEN));
         }
@@ -88,21 +75,7 @@ public class JwtProcessor {
         final String jti = claims.get("jti", String.class);
         @SuppressWarnings("unchecked") final List<String> roles = claims.get("roles", List.class);
 
-        if (checkBlacklist && jti != null) {
-            String blacklistKey = "blacklist:jti:" + jti;
-            return redisTemplate.hasKey(blacklistKey)
-                    .flatMap(isBlacklisted -> {
-                        if (Boolean.TRUE.equals(isBlacklisted)) {
-                            return Mono.just(TokenValidationResult.rejected(RejectionReason.BLACKLISTED));
-                        }
-                        if (checkSession && userId != null) {
-                            return validateSession(userId, jti, email, roles, language);
-                        }
-                        return Mono.just(TokenValidationResult.authenticated(email, userId, roles, jti, language));
-                    });
-        }
-
-        if (checkSession && userId != null && jti != null) {
+        if (userId != null && jti != null) {
             return validateSession(userId, jti, email, roles, language);
         }
 
@@ -133,11 +106,6 @@ public class JwtProcessor {
                 .filter(score -> score != null && score > nowEpochSeconds);
     }
 
-    public boolean isAdminRoute(String path) {
-        return path.startsWith("/api/v1/admin/") &&
-                !path.equals("/api/v1/admin/create-admin");
-    }
-
     /**
      * Why a token was rejected. Exposed so the gateway can log (and unit test) the exact cause
      * instead of collapsing every failure into "unauthorized".
@@ -146,7 +114,6 @@ public class JwtProcessor {
         MISSING_TOKEN,
         INVALID_TOKEN,
         EXPIRED,
-        BLACKLISTED,
         SESSION_NOT_FOUND
     }
 

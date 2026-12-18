@@ -157,8 +157,8 @@ public class AuthFilterConfig {
                     path, clientIP, RequestUtils.forwardedForHeader(exchange.getRequest()), reason);
         }
 
-        Mono<Void> recordMono = path.equals("/api/v1/auth/verify-otp") ?
-                Mono.empty() : blockManager.recordFailedAttempt(clientIP, null).then();
+        Mono<Void> recordMono = path.equals("/api/v1/auth/otp/verify") ?
+                Mono.empty() : blockManager.recordFailedAttempt(clientIP).then();
         return recordMono.then(ResponseUtils.respondWithUnauthorized(exchange));
     }
 
@@ -180,7 +180,7 @@ public class AuthFilterConfig {
             }
         }
 
-        return blockManager.isBlocked(clientIP, validation.email)
+        return blockManager.isBlocked(clientIP)
                 .flatMap(blocked -> {
                     if (blocked) {
                         log.warn("Blocked request to {} from {} (user {})", path, clientIP, validation.userId);
