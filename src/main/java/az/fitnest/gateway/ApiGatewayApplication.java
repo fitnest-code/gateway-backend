@@ -91,6 +91,10 @@ public class ApiGatewayApplication {
                                 // Admin panel gyms table (customers' /admin/v1 lives in user-backend).
                                 "/admin/v1/gyms",
                                 "/admin/v1/gyms/export",
+                                "/admin/v1/gyms/{gymId:[0-9]{1,18}}/entries",
+                                "/admin/v1/gyms/{gymId:[0-9]{1,18}}/entries/summary",
+                                "/admin/v1/gyms/{gymId:[0-9]{1,18}}/entries/export",
+                                "/admin/v1/gyms/{gymId:[0-9]{1,18}}/qr.png",
                                 "/admin/v1/categories",
                                 "/admin/v1/categories/{id:[0-9]{1,18}}",
                                 "/landing/v1/stats",
