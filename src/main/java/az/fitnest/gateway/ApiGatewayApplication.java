@@ -10,8 +10,6 @@ import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
 public class ApiGatewayApplication {
-        // Trigger CI/CD rebuild and deployment to expose new reservation admin endpoints
-
         @Bean
         public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
                 return builder.routes()
@@ -59,6 +57,7 @@ public class ApiGatewayApplication {
                                         "/api/v1/public/landing/privacy-policy",
                                         "/api/v1/public/landing/terms-of-use",
                                         "/api/v1/legal/consents/me",
+                                        "/api/v1/legal/consents/me/accept",
                                         "/api/v1/admin/legal/documents",
                                         "/api/v1/admin/legal/documents/{id}",
                                         "/api/v1/admin/legal/documents/{id}/activate",
@@ -76,12 +75,7 @@ public class ApiGatewayApplication {
                                         "/api/v1/admin/users/{userId}/password/reset",
                                         "/api/v1/admin/users/{userId}/change-role",
                                         "/api/v1/admin/roles",
-                                        "/api/v1/admin/roles/{roleId}",
-                                        "/api/v1/internal/users/{userId}",
-                                        "/api/v1/internal/users/{userId}/profile-image",
-                                        "/api/v1/internal/users/{userId}/setup-required",
-                                        "/api/v1/internal/users/{userId}/language",
-                                        "/api/v1/internal/users/{userId}/session-status")
+                                        "/api/v1/admin/roles/{roleId}")
                                 .uri("http://identity-backend:8080"))
 
                         .route("catalog-backend", r -> r.path(
@@ -122,12 +116,6 @@ public class ApiGatewayApplication {
                                 "/api/v1/admin/stores/validate/step1",
                                 "/api/v1/admin/stores/validate/step2",
                                 "/api/v1/admin/stores/validate/step3",
-                                "/api/v1/admin/stores/{id}",
-                                "/api/v1/admin/stores/{id}/logo",
-                                "/api/v1/admin/stores/{id}/cover",
-                                "/api/v1/admin/stores/{id}/discounts",
-                                "/api/v1/admin/stores/{storeId}/image",
-                                "/api/v1/admin/stores/all",
                                 "/api/v1/admin/stores/{id}/status",
                                 "/api/v1/admin/stores/list",
                                 "/api/v1/admin/gyms/list",
@@ -137,7 +125,6 @@ public class ApiGatewayApplication {
                                 // Pre-purchase home-gym read-only (Nijat Nov 2026): list + search categories.
                                 "/api/v3/gyms",
                                 "/api/v3/gyms/{gymId}",
-                                "/api/v4/gyms/{gymId}",
                                 "/api/v2/gyms/count/by-category",
                                 "/api/v2/admin/gyms/step1",
                                 "/api/v2/admin/gyms/validate/step1",
@@ -259,8 +246,6 @@ public class ApiGatewayApplication {
                                 "/api/v1/reservations/rules",
                                 "/api/v1/reservations/preview",
                                 "/api/v1/reservations/my",
-                                "/api/v1/reservations/{id}",
-                                "/api/v1/reservations/widget",
                                 "/api/v1/reservations/cancel-reasons",
                                 "/api/v1/reservations/sessions/{sessionId}/cancel",
                                 "/api/v1/reservations/gyms/{id}/status",
@@ -280,8 +265,7 @@ public class ApiGatewayApplication {
                                 "/api/v1/stores",
                                 "/api/v1/stores/{storeId}",
                                 "/api/v1/stores/{storeId}/location",
-                                "/api/v1/stores/{storeId}/save",
-                                "/api/v1/catalog/gyms").uri("http://catalog-backend:8080"))
+                                "/api/v1/stores/{storeId}/save").uri("http://catalog-backend:8080"))
 
                         .route("storage-backend", r -> r.path(
                                         "/api/v1/media/stream/{fsId}")
@@ -319,8 +303,6 @@ public class ApiGatewayApplication {
                                 "/api/v1/admin/reports/analytics",
                                 // Dashboard V2 — payment income (parallel API; does not replace /reports/income)
                                 "/api/v1/admin/dashboard/income-summary",
-                                "/api/v1/admin/transfers/request",
-                                "/api/v1/admin/transfers/history",
                                 "/api/v1/me/payments/history",
                                 "/api/v1/me/payments/history/{transactionId}",
                                 "/api/v1/me/payments/order/{orderId}",
@@ -356,6 +338,8 @@ public class ApiGatewayApplication {
                                 "/api/v1/admin/coins/bulk-adjust-all",
                                 "/api/v1/admin/coins/bulk-welcome-bonus",
                                 "/api/v1/admin/coins/history",
+                                "/api/v2/admin/coins/history",
+                                "/api/v2/admin/coins/history/summary",
                                 "/api/v2/admin/coins/settings",
                                 "/api/v2/admin/coins/earn/preview",
                                 "/api/v2/admin/coins/earn/preview-batch",
@@ -401,23 +385,8 @@ public class ApiGatewayApplication {
                                 "/payment/card/save-init",
                                 "/payment/payment/with-card",
                                 "/payment/payment/save-and-pay",
-                                "/payment/refund",
-                                "/payment/reverse",
-                                "/payment/payment/split-init",
-                                "/payment/split/with-card",
-                                "/payment/payment/split-save-and-pay",
-                                "/payment/pre-auth-request",
-                                "/payment/pre-auth-complete",
                                 "/payment/widget-url",
                                 "/epoint/get-status",
-                                "/payment/wallet/status",
-                                "/payment/wallet/pay",
-                                "/payment/invoice/create",
-                                "/payment/invoice/update",
-                                "/payment/invoice/view/{id}",
-                                "/payment/invoice/list",
-                                "/payment/invoice/send-sms/{id}",
-                                "/payment/invoice/send-email/{id}",
                                 "/payment/abb/init",
                                 "/payment/abb/installment",
                                 "/payment/abb/callback",
@@ -499,8 +468,6 @@ public class ApiGatewayApplication {
                                 "/api/v1/admin/gyms/*/home-gym/subscribers",
                                 "/api/v1/freezes/**",
                                 "/api/v1/me/freezes",
-                                "/api/v1/subscriptions/upgrade/**",
-                                "/api/v1/orders/**",
                                 "/api/v1/admin/subscriptions/users/{userId}/current",
                                 "/api/v1/admin/subscriptions/users/{userId}/current/entry-limit",
                                 "/api/v1/admin/subscriptions/**",
@@ -550,8 +517,7 @@ public class ApiGatewayApplication {
                                 "/api/v3/checkout/**",
                                 // v4 = v3 + Kapital Bank (card / Taksit); leave v3 frozen.
                                 "/api/v4/checkout",
-                                "/api/v4/checkout/**",
-                                "/admin/subscription/**").uri("http://order-backend:8080"))
+                                "/api/v4/checkout/**").uri("http://order-backend:8080"))
  
                         .route("user-backend", r -> r.path(
                                 "/api/v1/admin/reports/users",
@@ -604,12 +570,8 @@ public class ApiGatewayApplication {
                                 "/api/v1/me/setup/complete",
                                 "/api/v1/me/setup/skip",
                                 "/api/v1/me/fitness-level",
-                                "/api/v1/me/profile/images/{fsId}",
-                                "/api/v1/users/profile").uri("http://user-backend:8080"))
-
-                        .route("argocd", r -> r
-                                .path("/api/v1/applications/**", "/api/v1/stream/applications/**")
-                                .uri("http://argocd-server.argocd.svc:8080"))
+                                "/api/v1/me/profile/images/{fsId}")
+                                .uri("http://user-backend:8080"))
 
                         .route("identity-openapi",
                                 r -> r.path("/v3/api-docs/identity-backend")

@@ -55,7 +55,6 @@ class RouteConfigSanityTest {
      */
     private static final List<String> CATALOG_PRE_PURCHASE_HOME_GYM_PATHS = List.of(
             "\"/api/v3/gyms\"",
-            "\"/api/v4/gyms/{gymId}\"",
             "\"/api/v2/gyms/count/by-category\"");
 
     /** V3 gym wizard paths (AZ/EN/RU free text) the catalog-backend route must declare. */
@@ -237,6 +236,24 @@ class RouteConfigSanityTest {
         for (String path : List.of("gyms/abc", "gyms/-1", "media/..%2f1", "legal/passwords", "admin", "gyms/98/edit",
                 "stores/all", "stores/7/delete")) {
             assertThat(patterns).as(path).noneMatch(p -> p.matches(PathContainer.parsePath("/landing/v1/" + path)));
+        }
+    }
+
+    @Test
+    void consentAcceptAndCoinHistoryV2AreRouted() {
+        for (String path : List.of("\"/api/v1/legal/consents/me/accept\"", "\"/api/v2/admin/coins/history\"",
+                "\"/api/v2/admin/coins/history/summary\"")) {
+            assertThat(occurrences(source, path)).as(path).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void routesToNothingAreGone() {
+        for (String path : List.of("argocd", "/api/v1/applications/", "\"/api/v1/orders/**\"",
+                "\"/api/v1/subscriptions/upgrade/**\"", "\"/admin/subscription/**\"", "\"/payment/refund\"",
+                "\"/payment/wallet/", "\"/payment/invoice/", "\"/api/v1/admin/transfers/", "\"/api/v1/catalog/gyms\"",
+                "\"/api/v1/users/profile\"", "\"/api/v1/reservations/widget\"", "\"/api/v1/internal/users/{userId}\"")) {
+            assertThat(source).as(path).doesNotContain(path);
         }
     }
 

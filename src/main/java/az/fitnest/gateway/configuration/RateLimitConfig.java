@@ -12,6 +12,10 @@ import java.util.Map;
 @ConfigurationProperties(prefix = "fitnest.rate-limit")
 public class RateLimitConfig {
 
+    // Real identity login endpoints: /api/v1|v2|v3/auth/login and v3 /login/verify.
+    private static final java.util.regex.Pattern AUTH_LOGIN =
+            java.util.regex.Pattern.compile("/api/v\\d+/auth/login(/verify)?");
+
     private Map<String, Integer> limits = new HashMap<>();
 
     public RateLimitConfig() {
@@ -76,19 +80,19 @@ public class RateLimitConfig {
         boolean isRead = "GET".equals(method);
         boolean isWrite = Arrays.asList("POST", "PUT", "DELETE", "PATCH").contains(method);
 
-        if (path.startsWith("/api/v1/auth/login") && isWrite) {
+        if (isWrite && AUTH_LOGIN.matcher(path).matches()) {
             return "auth.login.post";
-        } else if (path.startsWith("/api/v1/auth/otp/send") && isWrite) {
-            return "auth.request-otp.post";
-        } else if (path.startsWith("/api/v1/auth/otp/resend") && isWrite) {
+        } else if (isWrite && path.endsWith("/resend")) {
             return "auth.resend-otp.post";
-        } else if ((path.startsWith("/api/v1/auth/otp/verify")
-                || path.startsWith("/api/v1/auth/forgot-password/verify-otp")) && isWrite) {
+        } else if (isWrite && path.endsWith("/otp/verify")) {
             return "auth.verify-otp.post";
-        } else if (path.equals("/api/v1/auth/forgot-password") && isWrite) {
-            return "auth.send-reset-password-link.post";
-        } else if (path.equals("/api/v1/auth/reset-password") && isWrite) {
-            return "auth.reset-password.post";
+        } else if (isWrite && path.startsWith("/api/v1/auth/password-recovery/")) {
+            if (path.endsWith("/forgot-password")) {
+                return "auth.send-reset-password-link.post";
+            }
+            if (path.endsWith("/reset-password")) {
+                return "auth.reset-password.post";
+            }
         }
 
         if (path.contains("/otp/") && isWrite) {
