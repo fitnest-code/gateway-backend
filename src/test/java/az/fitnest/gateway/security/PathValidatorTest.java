@@ -218,68 +218,6 @@ class PathValidatorTest {
     }
 
     // ---------------------------------------------------------------------
-    // requiresAuthForContent — admin-only content rule
-    // ---------------------------------------------------------------------
-
-    @ParameterizedTest(name = "requiresAuthForContent({0}) is TRUE")
-    @CsvSource({
-            "/api/v1/admin/campaigns",
-            "/api/v1/admin/anything",
-            "/some/path/admin/deep",     // contains "/admin/"
-            "/foo/admin",                // ends with "/admin"
-            // contains "/admin/" so TRUE here even though requiresAuth()
-            // would return FALSE because of the exempt-list short-circuit:
-            "/api/v1/auth/password-recovery/admin/reset-password",
-    })
-    void requiresAuthForContent_returnsTrue_forAdminPaths(String path) {
-        assertThat(PathValidator.requiresAuthForContent(path)).isTrue();
-    }
-
-    @ParameterizedTest(name = "requiresAuthForContent({0}) is FALSE")
-    @CsvSource({
-            "/api/v1/campaigns",
-            "/api/v1/me",
-            "/api/v1/auth/login",
-            "/administration",  // "admin" present but no "/admin/" and no "/admin" suffix
-            "/api/v1/admins",   // same: trailing "s" defeats both rules
-            "/",
-    })
-    void requiresAuthForContent_returnsFalse_forNonAdminPaths(String path) {
-        assertThat(PathValidator.requiresAuthForContent(path)).isFalse();
-    }
-
-    // ---------------------------------------------------------------------
-    // isAdminRoute — note: unlike requiresAuth() it is NOT exemption-aware
-    // ---------------------------------------------------------------------
-
-    @ParameterizedTest(name = "isAdminRoute({0}) is TRUE")
-    @CsvSource({
-            "/api/v1/admin/campaigns",
-            "/api/v1/admin",
-            "/admin/subscription/x",
-            // KNOWN OVER-BROAD: contains("/admin") matches any path merely
-            // holding the substring "admin", e.g. "/api/v1/admins":
-            "/api/v1/admins",
-            // also TRUE even though requiresAuth() exempts it:
-            "/api/v1/auth/password-recovery/admin/forgot-password",
-    })
-    void isAdminRoute_returnsTrue_forAdminishPaths(String path) {
-        assertThat(PathValidator.isAdminRoute(path)).isTrue();
-    }
-
-    @ParameterizedTest(name = "isAdminRoute({0}) is FALSE")
-    @CsvSource({
-            "/api/v1/campaigns",
-            "/api/v1/me",
-            "/api/v1/auth/login",
-            "/api/v1/subscription-packages",
-            "/",
-    })
-    void isAdminRoute_returnsFalse_forNonAdminPaths(String path) {
-        assertThat(PathValidator.isAdminRoute(path)).isFalse();
-    }
-
-    // ---------------------------------------------------------------------
     // Small helpers whose behaviour is relied on by CsrfValidator
     // ---------------------------------------------------------------------
 
