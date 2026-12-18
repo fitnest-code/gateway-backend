@@ -589,6 +589,9 @@ public class ApiGatewayApplication {
                                 "/api/v1/admin/users",
                                 "/api/v1/admin/users/{userId}",
                                 "/api/v1/admin/users/statistics",
+                                // Admin panel pages under their own prefix, as /landing/v1 is for the site.
+                                "/admin/v1/customers",
+                                "/admin/v1/customers/summary",
                                 "/api/v1/translations/gender",
                                 "/api/v1/me/summary",
                                 "/api/v1/me",
