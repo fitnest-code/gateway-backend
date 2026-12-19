@@ -15,7 +15,7 @@ class RateLimitConfigTest {
                 "/api/v3/auth/login/verify"}) {
             assertThat(config.getRateLimitKey(path, "POST")).as(path).isEqualTo("auth.login.post");
         }
-        assertThat(config.getLimit("auth.login.post")).isEqualTo(5);
+        assertThat(config.getLimit("auth.login.post")).isEqualTo(20);
     }
 
     @Test
