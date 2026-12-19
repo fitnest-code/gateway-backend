@@ -2,6 +2,8 @@ package az.fitnest.gateway;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.server.PathContainer;
+import org.springframework.web.util.pattern.PathPatternParser;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -53,7 +55,6 @@ class RouteConfigSanityTest {
      */
     private static final List<String> CATALOG_PRE_PURCHASE_HOME_GYM_PATHS = List.of(
             "\"/api/v3/gyms\"",
-            "\"/api/v4/gyms/{gymId}\"",
             "\"/api/v2/gyms/count/by-category\"");
 
     /** V3 gym wizard paths (AZ/EN/RU free text) the catalog-backend route must declare. */
@@ -88,6 +89,14 @@ class RouteConfigSanityTest {
     private static final List<String> SUPPORT_CONTENT_PATHS = List.of(
             "\"/api/v1/support/content/bol-ode-terms\"",
             "\"/api/v1/admin/support/content/bol-ode-terms\"");
+
+    /** Public website addresses, each served by exactly one service. */
+    private static final List<String> LANDING_PATHS = List.of(
+            "stats", "gyms", "gyms/filters", "gyms/logos", "gyms/places", "gyms/{gymId:[0-9]{1,18}}",
+            "stores", "stores/filters", "stores/places", "stores/{storeId:[0-9]{1,18}}",
+            "media/{fileId:[0-9]{1,19}}", "goals", "goals/images/{fileId:[0-9]{1,19}}", "packages",
+            "legal/{document:privacy-policy|terms-of-use}",
+            "contact", "faqs", "faqs/images/{fileId:[0-9]{1,19}}", "contact-messages", "bmi-requests", "partner-applications");
 
     private static String source;
 
@@ -204,6 +213,47 @@ class RouteConfigSanityTest {
             assertThat(occurrences(source, path))
                     .as("support route path %s must appear exactly once", path)
                     .isEqualTo(1);
+        }
+    }
+
+    @Test
+    void everyLandingPathIsRoutedExactlyOnce() {
+        for (String path : LANDING_PATHS) {
+            assertThat(occurrences(source, "\"/landing/v1/" + path + "\""))
+                    .as("landing path %s must appear exactly once", path)
+                    .isEqualTo(1);
+        }
+    }
+
+    @Test
+    void wrongLandingAddressesStopAtTheGateway() {
+        PathPatternParser parser = new PathPatternParser();
+        var patterns = LANDING_PATHS.stream().map(path -> parser.parse("/landing/v1/" + path)).toList();
+        for (String path : List.of("gyms/98", "media/1185887115", "goals/images/5", "legal/terms-of-use", "gyms/filters",
+                "stores/places", "stores/7")) {
+            assertThat(patterns).as(path).anyMatch(p -> p.matches(PathContainer.parsePath("/landing/v1/" + path)));
+        }
+        for (String path : List.of("gyms/abc", "gyms/-1", "media/..%2f1", "legal/passwords", "admin", "gyms/98/edit",
+                "stores/all", "stores/7/delete")) {
+            assertThat(patterns).as(path).noneMatch(p -> p.matches(PathContainer.parsePath("/landing/v1/" + path)));
+        }
+    }
+
+    @Test
+    void consentAcceptAndCoinHistoryV2AreRouted() {
+        for (String path : List.of("\"/api/v1/legal/consents/me/accept\"", "\"/api/v2/admin/coins/history\"",
+                "\"/api/v2/admin/coins/history/summary\"")) {
+            assertThat(occurrences(source, path)).as(path).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void routesToNothingAreGone() {
+        for (String path : List.of("argocd", "/api/v1/applications/", "\"/api/v1/orders/**\"",
+                "\"/api/v1/subscriptions/upgrade/**\"", "\"/admin/subscription/**\"", "\"/payment/refund\"",
+                "\"/payment/wallet/", "\"/payment/invoice/", "\"/api/v1/admin/transfers/", "\"/api/v1/catalog/gyms\"",
+                "\"/api/v1/users/profile\"", "\"/api/v1/reservations/widget\"", "\"/api/v1/internal/users/{userId}\"")) {
+            assertThat(source).as(path).doesNotContain(path);
         }
     }
 

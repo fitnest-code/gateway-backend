@@ -29,11 +29,6 @@ public class PathValidator {
     private PathValidator() {
     }
 
-    public static boolean requiresAuthForContent(String path) {
-
-        return path.contains("/admin/") || path.endsWith("/admin");
-    }
-
     public static boolean isCsrfExempted(String path) {
         return CSRF_EXEMPTED_PATHS.contains(path);
     }
@@ -83,11 +78,6 @@ public class PathValidator {
                 path.startsWith("/api/v1/media/upload") ||
                 path.startsWith("/api/v1/media/delete") ||
                 path.startsWith("/api/v1/media/move");
-    }
-
-    public static boolean isAdminRoute(String path) {
-
-        return path.startsWith("/api/v1/admin/") || path.contains("/admin");
     }
 
     public static boolean startsWithApiV1(String path) {

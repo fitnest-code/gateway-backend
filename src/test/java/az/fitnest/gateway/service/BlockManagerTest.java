@@ -36,8 +36,8 @@ class BlockManagerTest {
     void neverTouchesRedisForASharedAddress() {
         BlockManager blockManager = new BlockManager(redisTemplate);
 
-        assertThat(blockManager.recordFailedAttempt(SHARED_ADDRESS, null).block()).isZero();
-        assertThat(blockManager.isBlocked(SHARED_ADDRESS, null).block()).isFalse();
+        assertThat(blockManager.recordFailedAttempt(SHARED_ADDRESS).block()).isZero();
+        assertThat(blockManager.isBlocked(SHARED_ADDRESS).block()).isFalse();
 
         verifyNoInteractions(redisTemplate);
     }
@@ -51,7 +51,7 @@ class BlockManagerTest {
 
         BlockManager blockManager = new BlockManager(redisTemplate);
 
-        assertThat(blockManager.recordFailedAttempt(PUBLIC_ADDRESS, null).block()).isEqualTo(1L);
+        assertThat(blockManager.recordFailedAttempt(PUBLIC_ADDRESS).block()).isEqualTo(1L);
         verify(redisTemplate).expire(eq("failed_attempts:ip:" + PUBLIC_ADDRESS), any(Duration.class));
     }
 
@@ -66,17 +66,8 @@ class BlockManagerTest {
 
         BlockManager blockManager = new BlockManager(redisTemplate);
 
-        assertThat(blockManager.recordFailedAttempt(PUBLIC_ADDRESS, null).block()).isEqualTo(50L);
+        assertThat(blockManager.recordFailedAttempt(PUBLIC_ADDRESS).block()).isEqualTo(50L);
         verify(valueOperations).set("blocked:ip:" + PUBLIC_ADDRESS, "1");
         verify(redisTemplate).delete("failed_attempts:ip:" + PUBLIC_ADDRESS);
-    }
-
-    @Test
-    void userBlocksStillApplyForTheUserKey() {
-        when(redisTemplate.hasKey("blocked:user:user@fitnest.az")).thenReturn(Mono.just(true));
-
-        BlockManager blockManager = new BlockManager(redisTemplate);
-
-        assertThat(blockManager.isBlocked(SHARED_ADDRESS, "user@fitnest.az").block()).isTrue();
     }
 }

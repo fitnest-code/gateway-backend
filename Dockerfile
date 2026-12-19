@@ -5,7 +5,8 @@ ENV GRADLE_OPTS="-Dorg.gradle.internal.http.retry=8 -Dorg.gradle.internal.reposi
 # Dependencies get their own layer so source changes do not download them again.
 COPY gradlew *.gradle gradle.propertie[s] ./
 COPY gradle gradle
-RUN ./gradlew dependencies --no-daemon
+# annotationProcessor (lombok) is not part of `dependencies`, so resolve it here too; retry transient Maven Central 429s.
+RUN for n in 1 2 3 4 5; do ./gradlew dependencies --no-daemon && ./gradlew dependencies --configuration annotationProcessor --no-daemon && exit 0; sleep 45; done; exit 1
 
 COPY . .
 # Retry transient Maven Central 429s.

@@ -14,9 +14,7 @@ public class BlockManager {
 
     private static final Logger log = LoggerFactory.getLogger(BlockManager.class);
 
-    private static final int USER_BLOCK_THRESHOLD = 5;
     private static final int IP_BLOCK_THRESHOLD = 50;
-    private static final Duration USER_BLOCK_DURATION = Duration.ofMinutes(15);
     private static final Duration IP_BLOCK_DURATION = Duration.ofHours(1);
     private final ReactiveRedisTemplate<String, String> redisTemplate;
 
@@ -24,12 +22,8 @@ public class BlockManager {
         this.redisTemplate = redisTemplate;
     }
 
-    public Mono<Boolean> isBlocked(String clientIP, String userEmail) {
-        Mono<Boolean> userBlocked = (userEmail != null && !userEmail.isEmpty())
-                ? redisTemplate.hasKey("blocked:user:" + userEmail)
-                : Mono.just(false);
-
-        return userBlocked.flatMap(blocked -> blocked ? Mono.just(true) : isIpBlocked(clientIP));
+    public Mono<Boolean> isBlocked(String clientIP) {
+        return isIpBlocked(clientIP);
     }
 
     private Mono<Boolean> isIpBlocked(String clientIP) {
@@ -39,11 +33,7 @@ public class BlockManager {
         return redisTemplate.hasKey("blocked:ip:" + clientIP);
     }
 
-    public Mono<Long> recordFailedAttempt(String clientIP, String userEmail) {
-        if (userEmail != null && !userEmail.isEmpty()) {
-            return recordFailedAttempt(userEmail, USER_BLOCK_THRESHOLD, USER_BLOCK_DURATION, "user");
-        }
-
+    public Mono<Long> recordFailedAttempt(String clientIP) {
         if (!RequestUtils.isBlockableAddress(clientIP)) {
             log.debug("Not tracking failed attempts for non-routable client address {}", clientIP);
             return Mono.just(0L);

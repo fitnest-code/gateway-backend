@@ -5,6 +5,7 @@ import az.fitnest.gateway.service.JwtProcessor;
 import az.fitnest.gateway.service.RateLimiter;
 import az.fitnest.gateway.security.CsrfValidator;
 import az.fitnest.gateway.security.LandingKeyValidator;
+import az.fitnest.gateway.security.LandingPath;
 import az.fitnest.gateway.security.PathValidator;
 import az.fitnest.gateway.security.SecurityHeaders;
 import az.fitnest.gateway.util.RequestUtils;
@@ -54,6 +55,16 @@ public class AuthFilterConfig {
                 return chain.filter(addAnonymousHeaders(sanitizedExchange, clientIP));
             }
 
+            // Without login on purpose: an answer made for one user must never be cached for all visitors.
+            if (LandingPath.matches(path)) {
+                return landing(sanitizedExchange, chain, path, method);
+            }
+
+            // Before the limits: a stranger without the key must not use up the total that all visitors share.
+            if (!landingKeyValidator.isAllowed(sanitizedExchange)) {
+                return ResponseUtils.respondWithForbidden(sanitizedExchange);
+            }
+
             String token = RequestUtils.extractToken(sanitizedExchange);
             Mono<JwtProcessor.TokenValidationResult> validationMono = (token != null && !token.isEmpty())
                     ? jwtProcessor.validateToken(token)
@@ -66,7 +77,6 @@ public class AuthFilterConfig {
                 }
 
                 // Trusted landing host (valid X-FitNest-Landing-Key) skips GET rate limits.
-                // Random curls without the key stay rate-limited, then 403 when the key is enforced.
                 boolean trustedLandingHost = landingKeyValidator.hasValidLandingKey(sanitizedExchange);
                 boolean skipRateLimit = trustedLandingHost && "GET".equals(method);
                 Mono<Long> rateLimitMono = skipRateLimit
@@ -78,15 +88,32 @@ public class AuthFilterConfig {
                                 return ResponseUtils.respondWithTooManyRequests(sanitizedExchange);
                             }
 
-                            if (!landingKeyValidator.isAllowed(sanitizedExchange)) {
-                                return ResponseUtils.respondWithForbidden(sanitizedExchange);
-                            }
-
                             ServerWebExchange forwarded = landingKeyValidator.stripKey(sanitizedExchange);
                             return proceedWithValidationResult(forwarded, chain, path, clientIP, token, validation);
                         });
             });
         };
+    }
+
+    private Mono<Void> landing(ServerWebExchange exchange, GatewayFilterChain chain, String path, String method) {
+        if (!landingKeyValidator.isAllowed(exchange)) {
+            return ResponseUtils.respondWithForbidden(exchange);
+        }
+        String visitor = landingKeyValidator.hasValidLandingKey(exchange)
+                ? RequestUtils.extractLandingVisitor(exchange.getRequest())
+                : RequestUtils.extractClientIP(exchange.getRequest());
+        ServerWebExchange anonymous = addAnonymousHeaders(landingKeyValidator.stripKey(exchange.mutate()
+                .request(exchange.getRequest().mutate().headers(headers -> {
+                    headers.remove("Authorization");
+                    headers.remove("Cookie");
+                    headers.remove(RequestUtils.LANDING_VISITOR_HEADER);
+                }).build()).build()), visitor);
+        if (LandingPath.isOpenRead(path, method)) {
+            return chain.filter(anonymous);
+        }
+        return rateLimiter.checkRateLimit(visitor, path, method).flatMap(result -> result == -1
+                ? ResponseUtils.respondWithTooManyRequests(exchange)
+                : chain.filter(anonymous));
     }
 
     private ServerWebExchange sanitizeHeaders(ServerWebExchange exchange) {
@@ -130,8 +157,8 @@ public class AuthFilterConfig {
                     path, clientIP, RequestUtils.forwardedForHeader(exchange.getRequest()), reason);
         }
 
-        Mono<Void> recordMono = path.equals("/api/v1/auth/verify-otp") ?
-                Mono.empty() : blockManager.recordFailedAttempt(clientIP, null).then();
+        Mono<Void> recordMono = path.equals("/api/v1/auth/otp/verify") ?
+                Mono.empty() : blockManager.recordFailedAttempt(clientIP).then();
         return recordMono.then(ResponseUtils.respondWithUnauthorized(exchange));
     }
 
@@ -153,7 +180,7 @@ public class AuthFilterConfig {
             }
         }
 
-        return blockManager.isBlocked(clientIP, validation.email)
+        return blockManager.isBlocked(clientIP)
                 .flatMap(blocked -> {
                     if (blocked) {
                         log.warn("Blocked request to {} from {} (user {})", path, clientIP, validation.userId);

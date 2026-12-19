@@ -2,6 +2,7 @@ package az.fitnest.gateway.util;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
@@ -64,6 +65,21 @@ class RequestUtilsTest {
     void reportsUnknownWhenNothingIsAvailable() {
         assertThat(RequestUtils.extractClientIP(
                 MockServerHttpRequest.get("/").build())).isEqualTo("unknown");
+    }
+
+    @ParameterizedTest(name = "visitor [{0}] counts as [{1}]")
+    @CsvSource({
+            "203.0.113.7, 203.0.113.7",
+            "2a06:98c0:3600:1:aaaa:bbbb:cccc:1, 2a06:98c0:3600:1:0:0:0:0",
+            "2a06:98c0:3600:1::2, 2a06:98c0:3600:1:0:0:0:0",
+            "::ffff:203.0.113.7, 203.0.113.7",
+            "10.30.0.5, unknown",
+            "'203.0.113.7, 198.51.100.1', unknown",
+            "junk, unknown"
+    })
+    void readsTheVisitorTheWebsiteNamed(String header, String visitor) {
+        assertThat(RequestUtils.extractLandingVisitor(MockServerHttpRequest.get("/")
+                .header(RequestUtils.LANDING_VISITOR_HEADER, header).build())).isEqualTo(visitor);
     }
 
     @Test

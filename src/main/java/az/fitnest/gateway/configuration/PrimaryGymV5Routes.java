@@ -24,6 +24,7 @@ public class PrimaryGymV5Routes {
                         "/api/v5/gyms/entrance/eligibility",
                         "/api/v5/gyms/entrance/scan",
                         "/api/v5/gyms/entrance/primary-scan",
+                        "/api/v5/gyms/entrance/*/category",
                         // Admin: per-category prices / work-hours / services.
                         "/api/v1/admin/gyms/*/categories/*/prices",
                         "/api/v1/admin/gyms/*/categories/*/work-hours",

@@ -33,6 +33,7 @@ class PrimaryGymV5RoutesTest {
       assertEquals(CATALOG, owner(routes, "POST", "/api/v5/gyms/entrance/eligibility"));
       assertEquals(CATALOG, owner(routes, "POST", "/api/v5/gyms/entrance/scan"));
       assertEquals(CATALOG, owner(routes, "POST", "/api/v5/gyms/entrance/primary-scan"));
+      assertEquals(CATALOG, owner(routes, "PATCH", "/api/v5/gyms/entrance/55/category"));
       assertEquals(CATALOG, owner(routes, "GET", "/api/v5/gyms/42"));
       assertEquals(CATALOG, owner(routes, "GET", "/api/v1/admin/gyms/7/categories/3/prices"));
       assertEquals(CATALOG, owner(routes, "PUT", "/api/v1/admin/gyms/7/categories/3/work-hours"));
