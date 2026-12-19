@@ -25,7 +25,8 @@ public class LandingKeyValidator {
         if (LandingPath.matches(path)) {
             return !LandingPath.isOpenRead(path, method);
         }
-        if (path == null || !path.startsWith("/api/v1/public/landing/")) {
+        if (path == null
+                || !(path.startsWith("/api/v1/public/landing/") || path.startsWith("/api/v2/public/landing/"))) {
             return false;
         }
         return !(isRead(method) && isPublicLandingAsset(path));
@@ -87,7 +88,8 @@ public class LandingKeyValidator {
     }
 
     private static boolean isPublicLandingAsset(String path) {
-        return path.startsWith("/api/v1/public/landing/goals/images/");
+        return path.startsWith("/api/v1/public/landing/goals/images/")
+                || path.startsWith("/api/v1/public/landing/media/"); // legacy website (production landing-frontend)
     }
 
     private static boolean hasKeyInQuery(ServerHttpRequest request) {
