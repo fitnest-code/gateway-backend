@@ -19,7 +19,7 @@ public class RateLimitConfig {
     private Map<String, Integer> limits = new HashMap<>();
 
     public RateLimitConfig() {
-        limits.put("auth.login.post", 5);
+        limits.put("auth.login.post", 20); // per IP: shared carrier NAT / Wi-Fi must not lock out real users
         limits.put("auth.verify-otp.post", 5);
         limits.put("auth.request-otp.post", 3);
         limits.put("auth.resend-otp.post", 3);
