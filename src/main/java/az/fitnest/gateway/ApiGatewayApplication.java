@@ -541,6 +541,10 @@ public class ApiGatewayApplication {
                                 "/api/v1/public/landing/goals",
                                 "/api/v1/public/landing/goals/{code}",
                                 "/api/v1/public/landing/goals/images/{fsId}",
+                                // Android profile setup (FitnestApi.kt GET api/v1/goals)
+                                "/api/v1/goals",
+                                "/api/v1/goals/{code}",
+                                "/api/v1/goals/images/{fsId}",
                                 "/api/v1/recent-searches",
                                 "/api/v1/recent-searches/all",
                                 "/api/v1/languages",
