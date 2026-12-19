@@ -258,6 +258,8 @@ public class ApiGatewayApplication {
                                 "/api/v1/gyms/entrance/scan",
                                 "/api/v1/gyms/entrance/eligibility",
                                 "/api/v1/subscriptions/*/home-gym/gyms",
+                                // Admin picker for a customer's primary gym; must stay above order's /api/v1/admin/subscriptions/**.
+                                "/api/v1/admin/subscriptions/*/home-gym/gyms",
                                 "/api/v1/admin/gyms/{gymId}/home-gym",
                                 "/api/v1/admin/gyms/{gymId}/home-gym/prices",
                                 "/api/v1/admin/gyms/{gymId}/home-gym/time-slots",
