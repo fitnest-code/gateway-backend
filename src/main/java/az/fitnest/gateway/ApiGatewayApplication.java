@@ -142,6 +142,8 @@ public class ApiGatewayApplication {
                                 "/api/v2/admin/gyms/step1",
                                 "/api/v2/admin/gyms/validate/step1",
                                 "/api/v2/admin/gyms/{id}/step5",
+                                // Şəkillər tab of any gym (step5 is for drafts only)
+                                "/api/v2/admin/gyms/{id}/images",
                                 "/api/v2/admin/gyms/validate/step5",
                                 "/api/v2/admin/gyms/{id}/step6",
                                 "/api/v2/admin/gyms/validate/step6",

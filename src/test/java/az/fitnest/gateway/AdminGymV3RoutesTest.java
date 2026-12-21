@@ -65,6 +65,8 @@ class AdminGymV3RoutesTest {
         assertEquals(CATALOG, owner(routes, "POST", "/api/v2/admin/gyms/validate/step6"));
         assertEquals(CATALOG, owner(routes, "PUT", "/api/v2/admin/gyms/42/subscriptions"));
         assertEquals(CATALOG, owner(routes, "POST", "/api/v2/admin/gyms/create-complete"));
+        // Şəkillər tab of a live gym
+        assertEquals(CATALOG, owner(routes, "POST", "/api/v2/admin/gyms/42/images"));
     }
 
     @Test
