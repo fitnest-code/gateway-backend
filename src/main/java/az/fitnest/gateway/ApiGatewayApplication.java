@@ -335,6 +335,9 @@ public class ApiGatewayApplication {
                                 // Kapital Böl ödə (manual BNPL applications) — admin
                                 "/api/v1/admin/bol-ode",
                                 "/api/v1/admin/bol-ode/**",
+                                // ABB Böl ödə (ABB BNPL applications) — admin
+                                "/api/v1/admin/abb-bnpl",
+                                "/api/v1/admin/abb-bnpl/**",
                                 "/api/v1/coins/wallet",
                                 "/api/v1/coins/terms",
                                 "/api/v1/coins/history",

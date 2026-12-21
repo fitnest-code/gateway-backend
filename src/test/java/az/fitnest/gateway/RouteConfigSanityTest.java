@@ -90,6 +90,11 @@ class RouteConfigSanityTest {
             "\"/api/v1/support/content/bol-ode-terms\"",
             "\"/api/v1/admin/support/content/bol-ode-terms\"");
 
+    /** ABB Böl ödə admin back-office served by payment-backend. */
+    private static final List<String> PAYMENT_ABB_BNPL_ADMIN_PATHS = List.of(
+            "\"/api/v1/admin/abb-bnpl\"",
+            "\"/api/v1/admin/abb-bnpl/**\"");
+
     /** Public website addresses, each served by exactly one service. */
     private static final List<String> LANDING_PATHS = List.of(
             "stats", "gyms", "gyms/filters", "gyms/logos", "gyms/places", "gyms/{gymId:[0-9]{1,18}}",
@@ -212,6 +217,15 @@ class RouteConfigSanityTest {
         for (String path : SUPPORT_CONTENT_PATHS) {
             assertThat(occurrences(source, path))
                     .as("support route path %s must appear exactly once", path)
+                    .isEqualTo(1);
+        }
+    }
+
+    @Test
+    void paymentBackendRoute_declaresAbbBnplAdminPathsExactlyOnce() {
+        for (String path : PAYMENT_ABB_BNPL_ADMIN_PATHS) {
+            assertThat(occurrences(source, path))
+                    .as("payment route path %s must appear exactly once", path)
                     .isEqualTo(1);
         }
     }
