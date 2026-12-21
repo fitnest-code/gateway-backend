@@ -67,6 +67,8 @@ class AdminGymV3RoutesTest {
         assertEquals(CATALOG, owner(routes, "POST", "/api/v2/admin/gyms/create-complete"));
         // Şəkillər tab of a live gym
         assertEquals(CATALOG, owner(routes, "POST", "/api/v2/admin/gyms/42/images"));
+        // Partner page: the gyms a user runs
+        assertEquals(CATALOG, owner(routes, "GET", "/api/v1/admin/gyms/admins/by-user/3476"));
     }
 
     @Test
