@@ -445,6 +445,8 @@ public class ApiGatewayApplication {
                                 "/api/v1/support/contactDetails",
                                 "/api/v1/support/content/bol-ode-terms",
                                 "/api/v1/admin/support/content/bol-ode-terms",
+                                "/api/v1/support/content/abb-bnpl-terms",
+                                "/api/v1/admin/support/content/abb-bnpl-terms",
                                 "/api/v1/public/landing/contact",
                                 "/landing/v1/contact",
                                 "/landing/v1/faqs",
