@@ -319,6 +319,9 @@ public class ApiGatewayApplication {
                                 "/api/v1/admin/reports/analytics",
                                 // Dashboard V2 — payment income (parallel API; does not replace /reports/income)
                                 "/api/v1/admin/dashboard/income-summary",
+                                // SCRUM-315: ABB BNPL + Böl ödə applications list and ABB detail
+                                "/api/v1/me/bnpl-applications",
+                                "/api/v1/me/bnpl-applications/**",
                                 "/api/v1/me/payments/history",
                                 "/api/v1/me/payments/history/{transactionId}",
                                 "/api/v1/me/payments/order/{orderId}",
