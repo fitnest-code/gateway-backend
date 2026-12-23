@@ -476,6 +476,9 @@ public class ApiGatewayApplication {
                                 // Black Friday pricing catalog (v4) — separate from v1/v3 DTOs
                                 "/api/v4/subscription-packages",
                                 "/api/v4/subscription-packages/**",
+                                // v5 pricing catalog — campaign-aware plan pricing snapshot (Yeni il 2027)
+                                "/api/v5/subscription-packages",
+                                "/api/v5/subscription-packages/**",
                                 "/api/v1/me/subscriptions/**",
                                 "/api/v2/me/subscriptions/**",
                                 "/api/v3/me/subscriptions/**",
@@ -541,7 +544,10 @@ public class ApiGatewayApplication {
                                 "/api/v3/checkout/**",
                                 // v4 = v3 + Kapital Bank (card / Taksit); leave v3 frozen.
                                 "/api/v4/checkout",
-                                "/api/v4/checkout/**").uri("http://order-backend:8080"))
+                                "/api/v4/checkout/**",
+                                // v5 = campaign snapshot checkout (Yeni il 2027 expectedFinalAmount)
+                                "/api/v5/checkout",
+                                "/api/v5/checkout/**").uri("http://order-backend:8080"))
  
                         .route("user-backend", r -> r.path(
                                 "/api/v1/admin/reports/users",
