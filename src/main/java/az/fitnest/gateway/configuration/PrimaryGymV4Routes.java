@@ -18,7 +18,6 @@ public class PrimaryGymV4Routes {
                         "/api/v4/admin/gyms/*/membership-policy",
                         // Pre-purchase home-gym gym detail (homeGym + per-package flags).
                         "/api/v4/gyms/*",
-                        "/api/v4/gyms/*/membership-quote",
                         "/api/v4/gyms/entrance/scan")
                     .uri("http://catalog-backend:8080"))
         .route(
