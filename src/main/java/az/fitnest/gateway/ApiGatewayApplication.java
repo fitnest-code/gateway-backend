@@ -89,6 +89,8 @@ public class ApiGatewayApplication {
                                 "/admin/v1/gyms/{gymId:[0-9]{1,18}}/entries/summary",
                                 "/admin/v1/gyms/{gymId:[0-9]{1,18}}/entries/export",
                                 "/admin/v1/gyms/{gymId:[0-9]{1,18}}/qr.png",
+                                // Gym admin mode of the mobile apps.
+                                "/admin/v1/gym-mode/**",
                                 "/admin/v1/categories",
                                 "/admin/v1/categories/{id:[0-9]{1,18}}",
                                 // Legacy website API: production landing-frontend still calls these.
